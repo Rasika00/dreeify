@@ -1,13 +1,27 @@
-import React from 'react';
-import { BrowserRouter as Router, Routes, Route, Link, useLocation } from 'react-router-dom';
-import { Search, ShoppingBag } from 'lucide-react';
+import React, { useState } from 'react';
+import LoadingScreen from './components/LoadingScreen';
+import { BrowserRouter as Router, Routes, Route, Link, useLocation, Navigate } from 'react-router-dom';
+import { Search, ShoppingBag, LogOut } from 'lucide-react';
 import { ToastProvider } from './components/ToastProvider';
+import { AuthProvider, useAuth } from './context/AuthContext';
 import Dashboard from './pages/Dashboard';
 import Inventory from './pages/Inventory';
 import Categories from './pages/Categories';
+import Login from './pages/Login';
+import Register from './pages/Register';
+
+function ProtectedRoute({ children }) {
+  const { user, loading } = useAuth();
+  if (loading) return null;
+  if (!user) return <Navigate to="/login" />;
+  return children;
+}
 
 function TopNav() {
   const location = useLocation();
+  const { user, logout } = useAuth();
+
+  if (!user) return null; // Hide TopNav on login/register screens
   
   return (
     <div className="top-nav glass">
@@ -32,26 +46,36 @@ function TopNav() {
         <div className="nav-icon">
           <ShoppingBag size={16} />
         </div>
+        <div className="nav-icon" onClick={logout} title="Logout" style={{ color: 'var(--danger-color)' }}>
+          <LogOut size={16} />
+        </div>
       </div>
     </div>
   );
 }
 
 function App() {
+  const [isInitializing, setIsInitializing] = useState(true);
+
   return (
     <ToastProvider>
-      <Router>
-        <div className="app-container">
-          <TopNav />
-          <main className="main-content">
-            <Routes>
-              <Route path="/" element={<Dashboard />} />
-              <Route path="/inventory" element={<Inventory />} />
-              <Route path="/categories" element={<Categories />} />
-            </Routes>
-          </main>
-        </div>
-      </Router>
+      <AuthProvider>
+        {isInitializing && <LoadingScreen onComplete={() => setIsInitializing(false)} />}
+        <Router>
+          <div className="app-container">
+            <TopNav />
+            <main className="main-content">
+              <Routes>
+                <Route path="/login" element={<Login />} />
+                <Route path="/register" element={<Register />} />
+                <Route path="/" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+                <Route path="/inventory" element={<ProtectedRoute><Inventory /></ProtectedRoute>} />
+                <Route path="/categories" element={<ProtectedRoute><Categories /></ProtectedRoute>} />
+              </Routes>
+            </main>
+          </div>
+        </Router>
+      </AuthProvider>
     </ToastProvider>
   );
 }

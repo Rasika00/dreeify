@@ -30,3 +30,11 @@ CREATE TABLE IF NOT EXISTS Inventory (
     FOREIGN KEY (product_id) REFERENCES Products(id) ON DELETE CASCADE,
     UNIQUE(product_id, size, color)
 );
+
+-- Users Table
+CREATE TABLE IF NOT EXISTS Users (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    email TEXT NOT NULL UNIQUE,
+    password TEXT NOT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);

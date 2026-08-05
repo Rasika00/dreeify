@@ -4,19 +4,20 @@ const router = express.Router();
 const productController = require('../controllers/productController');
 const categoryController = require('../controllers/categoryController');
 const inventoryController = require('../controllers/inventoryController');
+const authController = require('../controllers/authController');
 
-// Categories
+router.post('/register', authController.register);
+router.post('/login', authController.login);
+
 router.get('/categories', categoryController.getAllCategories);
 router.post('/categories', categoryController.createCategory);
 router.delete('/categories/:id', categoryController.deleteCategory);
 
-// Products
 router.get('/products', productController.getAllProducts);
 router.post('/products', productController.createProduct);
 router.put('/products/:id', productController.updateProduct);
 router.delete('/products/:id', productController.deleteProduct);
 
-// Inventory
 router.get('/inventory', inventoryController.getAllInventory);
 router.get('/products/:product_id/inventory', inventoryController.getInventoryForProduct);
 router.post('/inventory', inventoryController.addInventory);

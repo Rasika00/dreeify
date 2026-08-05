@@ -25,7 +25,6 @@ function initDb() {
             console.error('Error executing schema', err.message);
         } else {
             console.log('Database schema created (or already exists).');
-            // We check if Categories are empty to decide if we seed
             db.get("SELECT COUNT(*) AS count FROM Categories", (err, row) => {
                 if (!err && row.count === 0) {
                     console.log('Seeding database with dummy data...');

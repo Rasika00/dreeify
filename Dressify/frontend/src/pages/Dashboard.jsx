@@ -94,7 +94,6 @@ export default function Dashboard() {
 
   return (
     <div>
-      {/* Hero Section */}
       <div className="hero-section glass">
         <div className="hero-text">
           <div style={{ fontFamily: 'Oswald', color: 'var(--text-secondary)', letterSpacing: '0.1em', fontSize: '0.75rem', marginBottom: 16 }}>
@@ -128,7 +127,6 @@ export default function Dashboard() {
         </div>
       </div>
 
-      {/* Catalog */}
       <div className="catalog-container">
         <div className="catalog-header">
           <div>
@@ -187,7 +185,6 @@ export default function Dashboard() {
         </div>
       </div>
 
-      {/* Modal */}
       {isModalOpen && (
         <div className="modal-overlay" onClick={() => setIsModalOpen(false)}>
           <div className="modal-content glass-card" onClick={e => e.stopPropagation()}>
