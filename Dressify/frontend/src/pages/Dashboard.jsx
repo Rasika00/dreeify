@@ -119,7 +119,7 @@ export default function Dashboard() {
             </div>
             <div>
               <div style={{ fontFamily: 'Oswald', fontSize: '0.75rem', color: 'var(--text-secondary)', letterSpacing: '0.1em' }}>ADD TO CART</div>
-              <div className="hero-price">$249.99</div>
+              <div className="hero-price">Rs 24999</div>
             </div>
           </div>
         </div>
@@ -155,7 +155,7 @@ export default function Dashboard() {
           {filteredProducts.map(product => (
             <div key={product.id} className="product-card">
               <div className="product-image-container">
-                {product.name.charAt(0)}
+                <img src={`/${product.name.toLowerCase().replace(/ /g, '_')}.png`} onError={(e) => { e.target.src = '/product_dress.png' }} alt={product.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                 
                 <div className="admin-actions">
                   <button className="admin-btn" onClick={() => handleOpenModal(product)} title="Edit">
@@ -180,7 +180,7 @@ export default function Dashboard() {
                   </div>
                 </div>
 
-                <div className="product-price">${product.price.toFixed(2)}</div>
+                <div className="product-price">Rs {product.price.toFixed(2)}</div>
               </div>
             </div>
           ))}

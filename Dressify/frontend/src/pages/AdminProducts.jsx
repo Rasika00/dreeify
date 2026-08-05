@@ -128,8 +128,8 @@ export default function Dashboard() {
       <div className="product-grid">
         {filteredProducts.map(product => (
           <div key={product.id} className="glass-card">
-            <div className="product-image-placeholder">
-              {product.name.charAt(0)}
+            <div className="product-image-placeholder" style={{ background: 'rgba(0,0,0,0.3)', aspectRatio: '3/4', display: 'flex', borderRadius: '8px', overflow: 'hidden', marginBottom: '16px' }}>
+              <img src={`/${product.name.toLowerCase().replace(/ /g, '_')}.png`} onError={(e) => { e.target.src = '/product_dress.png' }} alt={product.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
             </div>
             <span className="badge">{product.category_name}</span>
             <h3 style={{ marginBottom: 8 }}>{product.name}</h3>
@@ -137,7 +137,7 @@ export default function Dashboard() {
               {product.description}
             </p>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-              <span style={{ fontSize: '1.25rem', fontWeight: 600 }}>${product.price.toFixed(2)}</span>
+              <span style={{ fontSize: '1.25rem', fontWeight: 600 }}>Rs {product.price.toFixed(2)}</span>
               <span style={{ fontSize: '0.85rem', color: product.total_stock > 0 ? 'var(--success-color)' : 'var(--danger-color)' }}>
                 {product.total_stock > 0 ? `${product.total_stock} in stock` : 'Out of stock'}
               </span>

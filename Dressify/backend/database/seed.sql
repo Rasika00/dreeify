@@ -14,11 +14,11 @@ INSERT INTO Categories (name, description) VALUES
 
 -- Insert Products
 INSERT INTO Products (category_id, name, description, price) VALUES
-(1, 'Classic White T-Shirt', 'A timeless cotton white t-shirt.', 25.00),
-(1, 'Silk Blouse', 'Elegant black silk blouse.', 55.00),
-(2, 'Blue Denim Jeans', 'Straight fit blue jeans.', 60.00),
-(2, 'Pleated Skirt', 'Knee-length pleated skirt.', 45.00),
-(3, 'Leather Jacket', 'Genuine leather biker jacket.', 150.00);
+(1, 'Classic White T-Shirt', 'A timeless cotton white t-shirt.', 2500.00),
+(1, 'Silk Blouse', 'Elegant black silk blouse.', 5500.00),
+(2, 'Blue Denim Jeans', 'Straight fit blue jeans.', 6000.00),
+(2, 'Pleated Skirt', 'Knee-length pleated skirt.', 4500.00),
+(3, 'Leather Jacket', 'Genuine leather biker jacket.', 15000.00);
 
 -- Insert Inventory
 INSERT INTO Inventory (product_id, size, color, stock_quantity) VALUES
