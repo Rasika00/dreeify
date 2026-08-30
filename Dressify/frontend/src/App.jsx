@@ -9,6 +9,7 @@ import Inventory from './pages/Inventory';
 import Categories from './pages/Categories';
 import Login from './pages/Login';
 import Register from './pages/Register';
+import About from './pages/About';
 
 function ProtectedRoute({ children }) {
   const { user, loading } = useAuth();
@@ -36,6 +37,9 @@ function TopNav() {
         </Link>
         <Link to="/categories" className={`nav-item ${location.pathname === '/categories' ? 'active' : ''}`}>
           [ CATEGORIES ]
+        </Link>
+        <Link to="/about" className={`nav-item ${location.pathname === '/about' ? 'active' : ''}`}>
+          [ ABOUT ]
         </Link>
       </div>
 
@@ -71,6 +75,7 @@ function App() {
                 <Route path="/" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
                 <Route path="/inventory" element={<ProtectedRoute><Inventory /></ProtectedRoute>} />
                 <Route path="/categories" element={<ProtectedRoute><Categories /></ProtectedRoute>} />
+                <Route path="/about" element={<ProtectedRoute><About /></ProtectedRoute>} />
               </Routes>
             </main>
           </div>
