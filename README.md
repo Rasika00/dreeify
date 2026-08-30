@@ -1,4 +1,5 @@
 # 👗 Dressify
+<img width="1918" height="872" alt="Screenshot 2026-08-30 140111" src="https://github.com/user-attachments/assets/75f02ae6-1361-4ff5-bef1-c665c709274b" />
 
 <div align="center">
 
