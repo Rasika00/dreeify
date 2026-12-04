@@ -6,7 +6,6 @@ import { Search, ShoppingBag, LogOut } from 'lucide-react';
 import { ToastProvider } from './components/ToastProvider';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { CartProvider, useCart } from './context/CartContext';
-import Dashboard from './pages/Dashboard';
 import Catalog from './pages/Catalog';
 import Inventory from './pages/Inventory';
 import Categories from './pages/Categories';
@@ -34,9 +33,6 @@ function TopNav() {
       <Link to="/" className="nav-brand">DRESSIFY</Link>
       
       <div className="nav-links">
-        <Link to="/" className={`nav-item ${location.pathname === '/' ? 'active' : ''}`}>
-          [ DASHBOARD ]
-        </Link>
         <Link to="/catalog" className={`nav-item ${location.pathname === '/catalog' ? 'active' : ''}`}>
           [ CATALOG ]
         </Link>
@@ -90,11 +86,11 @@ function App() {
                   <Route path="/login" element={<Login />} />
                   <Route path="/register" element={<Register />} />
                   <Route path="/forgot-password" element={<ForgotPassword />} />
-                  <Route path="/" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+                  <Route path="/" element={<Navigate to="/catalog" replace />} />
                   <Route path="/catalog" element={<ProtectedRoute><Catalog /></ProtectedRoute>} />
                   <Route path="/inventory" element={<ProtectedRoute><Inventory /></ProtectedRoute>} />
                   <Route path="/categories" element={<ProtectedRoute><Categories /></ProtectedRoute>} />
-                  <Route path="*" element={<Navigate to="/" replace />} />
+                  <Route path="*" element={<Navigate to="/catalog" replace />} />
                 </Routes>
               </main>
             </div>

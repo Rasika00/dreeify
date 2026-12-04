@@ -1,0 +1,82 @@
+DRESSIFY - PROJECT RESOURCES
+============================
+
+PROJECT LOCATION
+----------------
+Application root: Dressify/
+Frontend: Dressify/frontend/
+Backend: Dressify/backend/
+
+REQUIRED SOFTWARE
+-----------------
+- Node.js 20.19 or newer, or 22.12 or newer (Vite requirement).
+- npm 9 or newer (npm 11 is also supported).
+- A modern web browser such as Chrome, Edge, or Firefox.
+- Internet access is needed to load the Google Fonts imported by the frontend CSS.
+
+TECHNOLOGIES
+------------
+- JavaScript (ES modules in the frontend; CommonJS in the backend).
+- React 19 and React DOM for the user interface.
+- Vite 8 for frontend development and production builds.
+- React Router DOM 7 for client-side routing.
+- Express 5 for the REST API.
+- SQLite for the local application database, accessed through the sqlite3 package.
+- Axios for frontend HTTP requests.
+- Lucide React for interface icons.
+- Vanilla CSS for styling.
+- JWT and bcrypt for authentication tokens and password hashing.
+
+DIRECT PROJECT DEPENDENCIES
+---------------------------
+Root (Dressify/package.json):
+- concurrently ^8.2.2
+
+Frontend (Dressify/frontend/package.json):
+- axios ^1.19.0
+- lucide-react ^1.28.0
+- react ^19.2.8
+- react-dom ^19.2.8
+- react-router-dom ^7.18.2
+
+Frontend development/build dependencies:
+- @types/react ^19.2.17
+- @types/react-dom ^19.2.3
+- @vitejs/plugin-react ^6.0.4
+- oxlint ^1.75.0
+- vite ^8.2.0
+
+Backend (Dressify/backend/package.json):
+- bcrypt ^6.0.0
+- cors ^2.8.6
+- dotenv ^17.4.2
+- express ^5.2.1
+- jsonwebtoken ^9.0.3
+- sqlite3 ^6.0.1
+
+INSTALL AND RUN
+---------------
+From the repository root, run:
+
+  cd Dressify
+  npm run setup
+  npm run dev
+
+The frontend runs at http://localhost:5173 and the API runs at
+http://localhost:5000 by default.
+
+OPTIONAL BACKEND CONFIGURATION
+------------------------------
+Create Dressify/backend/.env to customize the backend:
+
+  PORT=5000
+  JWT_SECRET=replace_with_a_private_secret
+
+The database is local; no separately installed database server is required.
+The checkout card fields are a visual demo and do not process payments, so no
+payment gateway account or credentials are required.
+
+LOCKFILES
+---------
+Run npm install through the provided setup script to install declared and
+transitive dependencies from each package manifest and lockfile.

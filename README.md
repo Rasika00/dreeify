@@ -19,7 +19,7 @@
 
 ## 🌟 Overview
 
-**Dressify** is an end-to-end inventory tracking and apparel catalog management platform designed for clothing brands and fashion retailers. Featuring a futuristic glassmorphic UI, responsive dashboards, and robust SQLite-backed persistence, Dressify enables seamless management of products, size/color variant stocks, and categories with JWT authentication.
+**Dressify** is an end-to-end apparel catalog and inventory management platform designed for clothing brands and fashion retailers. Featuring a futuristic glassmorphic UI, a product catalog with bag, delivery-address, and demo payment steps, and robust SQLite-backed persistence, Dressify enables management of products, size/color variant stocks, and categories with JWT authentication.
 
 ---
 
@@ -96,7 +96,7 @@ dreeify/
     │   ├── src/
     │   │   ├── components/      # UI components (ToastProvider, LoadingScreen)
     │   │   ├── context/         # AuthContext & state management
-    │   │   ├── pages/           # Views (Dashboard, Inventory, Categories, Login, Register)
+    │   │   ├── pages/           # Views (Catalog, Inventory, Categories, Login, Register)
     │   │   ├── api.js           # Centralized Axios client
     │   │   ├── App.jsx          # Route configuration and Top Navigation
     │   │   ├── index.css        # Cyberpunk/Glassmorphic design system
