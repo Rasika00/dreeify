@@ -60,7 +60,11 @@ export default function Inventory() {
     
     try {
       if (editingItem) {
-        await api.put(`/inventory/${editingItem.id}`, { stock_quantity: qty });
+        await api.put(`/inventory/${editingItem.id}`, {
+          size: formData.size.trim(),
+          color: formData.color.trim(),
+          stock_quantity: qty,
+        });
         addToast('Stock updated successfully');
       } else {
         await api.post('/inventory', {
@@ -155,31 +159,24 @@ export default function Inventory() {
             <h2 style={{ marginBottom: 24 }}>{editingItem ? 'Update Stock' : 'Add Inventory Record'}</h2>
             <form onSubmit={handleSubmit}>
               {!editingItem && (
-                <>
-                  <div className="input-group">
-                    <label>Product</label>
-                    <select required className="input-field" value={formData.product_id} onChange={e => setFormData({...formData, product_id: e.target.value})}>
-                      <option value="">Select a product</option>
-                      {products.map(p => (
-                        <option key={p.id} value={p.id}>{p.name}</option>
-                      ))}
-                    </select>
-                  </div>
-                  <div className="input-group">
-                    <label>Size</label>
-                    <input required type="text" className="input-field" placeholder="e.g. S, M, L, 32" value={formData.size} onChange={e => setFormData({...formData, size: e.target.value})} />
-                  </div>
-                  <div className="input-group">
-                    <label>Color</label>
-                    <input required type="text" className="input-field" placeholder="e.g. Red, Blue, Black" value={formData.color} onChange={e => setFormData({...formData, color: e.target.value})} />
-                  </div>
-                </>
-              )}
-              {editingItem && (
-                <div style={{ marginBottom: 16, color: 'var(--text-secondary)' }}>
-                  Updating stock for <strong>{editingItem.product_name}</strong> - {editingItem.size} / {editingItem.color}
+                <div className="input-group">
+                  <label>Product</label>
+                  <select required className="input-field" value={formData.product_id} onChange={e => setFormData({...formData, product_id: e.target.value})}>
+                    <option value="">Select a product</option>
+                    {products.map(p => (
+                      <option key={p.id} value={p.id}>{p.name}</option>
+                    ))}
+                  </select>
                 </div>
               )}
+              <div className="input-group">
+                <label>Size</label>
+                <input required maxLength={40} type="text" className="input-field" placeholder="e.g. S, M, L, 32" value={formData.size} onChange={e => setFormData({...formData, size: e.target.value})} />
+              </div>
+              <div className="input-group">
+                <label>Color</label>
+                <input required maxLength={50} type="text" className="input-field" placeholder="e.g. Red, Blue, Black" value={formData.color} onChange={e => setFormData({...formData, color: e.target.value})} />
+              </div>
               <div className="input-group">
                 <label>Stock Quantity</label>
                 <input required type="number" min="0" className="input-field" value={formData.stock_quantity} onChange={e => setFormData({...formData, stock_quantity: e.target.value})} />

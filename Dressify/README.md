@@ -30,12 +30,13 @@
   - Stateless JSON Web Token (`JWT`) authentication with protected frontend routes.
 
 - 🛍️ **Product Catalog Management**
-  - Full CRUD operations for clothing products (name, description, price, category).
+  - Full CRUD operations for clothing products and categories.
   - Dynamic category linking with relational data integrity.
   - Real-time catalog search and interactive modal creation/editing.
 
 - 📊 **Multi-Variant Inventory Tracking**
   - Track stock by **Product**, **Size** (`XS`, `S`, `M`, `L`, `XL`, `XXL`), and **Color**.
+  - Create, view, edit, and delete inventory variants.
   - Real-time stock status monitoring with low-stock badges.
   - Granular adjustments and automated timestamps.
 
@@ -69,11 +70,27 @@
 
 ---
 
+## 🗄️ Database Design
+
+Dressify uses SQLite and separates data into related tables:
+
+- `Categories` stores each category once.
+- `Products` references its category through `category_id`.
+- `Inventory` references a product through `product_id` and stores one row per unique product/size/color combination.
+- `Users` stores a unique email and a bcrypt password hash.
+- `PasswordResets` references a user and stores expiring, single-use reset codes.
+
+The category, product, and inventory relationships avoid repeating category or product details in variant rows. Each table has a primary key, and non-key fields describe only that row's entity; foreign keys and uniqueness/check constraints enforce integrity. This structure provides at least three related data tables and is organized to 3NF.
+
+---
+
 ## 📁 Project Structure
 
 ```text
 Dressify/
 ├── backend/
+│   ├── config/              # JWT signing configuration
+│   ├── middleware/          # API authentication middleware
 │   ├── controllers/         # Request handling logic (Auth, Product, Inventory, Category)
 │   │   ├── authController.js
 │   │   ├── categoryController.js
@@ -126,12 +143,13 @@ npm run setup
 ```
 *(Alternatively, run `npm install` inside both `backend/` and `frontend/` directories.)*
 
-### 3. Environment Setup (Optional)
-In `backend/`, you can create a `.env` file to customize settings:
+### 3. Environment Setup
+For local development, create a `.env` file in `backend/` to configure the server:
 ```env
 PORT=5000
-JWT_SECRET=your_super_secret_jwt_key
+JWT_SECRET=replace_with_a_long_random_secret
 ```
+If omitted during local development, a temporary random signing key is generated; tokens will be invalidated when the server restarts. `JWT_SECRET` is required when `NODE_ENV=production`.
 
 ### 4. Run the Application
 Run both frontend and backend concurrently with a single command:
@@ -145,6 +163,7 @@ The services will start at:
 - ⚙️ **Backend API:** [http://localhost:5000](http://localhost:5000)
 
 > **Note:** On first startup, the SQLite database (`dressify.db`) will automatically initialize tables and seed sample data if empty.
+> The password-reset code is displayed by the demo UI for coursework testing. A production deployment must deliver codes through a verified email channel instead.
 
 ---
 
@@ -155,12 +174,17 @@ The services will start at:
 | :--- | :--- | :--- |
 | `POST` | `/api/register` | Register a new user account (`email`, `password`) |
 | `POST` | `/api/login` | Authenticate and obtain JWT token (`email`, `password`) |
+| `POST` | `/api/forgot-password` | Generate a time-limited password reset code |
+| `POST` | `/api/reset-password` | Verify reset code and set a new password |
+
+All category, product, and inventory endpoints require `Authorization: Bearer <token>`.
 
 ### **Categories**
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
 | `GET` | `/api/categories` | Get list of all categories |
 | `POST` | `/api/categories` | Create a new category (`name`, `description`) |
+| `PUT` | `/api/categories/:id` | Update category details |
 | `DELETE` | `/api/categories/:id` | Delete category by ID |
 
 ### **Products**
@@ -177,7 +201,7 @@ The services will start at:
 | `GET` | `/api/inventory` | Retrieve full variant inventory list |
 | `GET` | `/api/products/:product_id/inventory` | Retrieve inventory variants for a specific product |
 | `POST` | `/api/inventory` | Add variant (`product_id`, `size`, `color`, `stock_quantity`) |
-| `PUT` | `/api/inventory/:id` | Update stock quantity or variant details |
+| `PUT` | `/api/inventory/:id` | Update stock, size, or color |
 | `DELETE` | `/api/inventory/:id` | Remove inventory record by ID |
 
 ---

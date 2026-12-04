@@ -12,8 +12,8 @@ export default function Register() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
-    if (password.length < 6) {
-      setError('Password must be at least 6 characters long.');
+    if (password.length < 8 || new TextEncoder().encode(password).length > 72) {
+      setError('Password must be at least 8 characters and no more than 72 bytes.');
       return;
     }
     const result = await register(email, password);
@@ -49,6 +49,8 @@ export default function Register() {
             <input 
               type="password" 
               required 
+              minLength={8}
+              maxLength={72}
               className="input-field" 
               value={password} 
               onChange={(e) => setPassword(e.target.value)} 

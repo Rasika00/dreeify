@@ -5,14 +5,18 @@ const productController = require('../controllers/productController');
 const categoryController = require('../controllers/categoryController');
 const inventoryController = require('../controllers/inventoryController');
 const authController = require('../controllers/authController');
+const authenticateToken = require('../middleware/authenticateToken');
 
 router.post('/register', authController.register);
 router.post('/login', authController.login);
 router.post('/forgot-password', authController.forgotPassword);
 router.post('/reset-password', authController.resetPassword);
 
+router.use(authenticateToken);
+
 router.get('/categories', categoryController.getAllCategories);
 router.post('/categories', categoryController.createCategory);
+router.put('/categories/:id', categoryController.updateCategory);
 router.delete('/categories/:id', categoryController.deleteCategory);
 
 router.get('/products', productController.getAllProducts);

@@ -37,8 +37,8 @@ export default function ForgotPassword() {
     e.preventDefault();
     setError('');
 
-    if (newPassword.length < 6) {
-      setError('New password must be at least 6 characters long.');
+    if (newPassword.length < 8 || new TextEncoder().encode(newPassword).length > 72) {
+      setError('New password must be at least 8 characters and no more than 72 bytes.');
       return;
     }
 
@@ -70,7 +70,7 @@ export default function ForgotPassword() {
         <p style={{ textAlign: 'center', color: 'var(--text-secondary)', fontSize: '0.88rem', marginBottom: '24px' }}>
           {step === 1
             ? 'Enter your account email to generate a 6-digit reset verification code.'
-            : `Enter the verification code for ${email} and choose a new password.`}
+            : `Enter the 6-digit verification code for ${email} and choose a new password.`}
         </p>
 
         {error && (
@@ -109,6 +109,9 @@ export default function ForgotPassword() {
               <input
                 type="text"
                 required
+                maxLength={6}
+                pattern="[0-9]{6}"
+                inputMode="numeric"
                 className="input-field"
                 placeholder="Enter 6-digit code"
                 value={code}
@@ -120,9 +123,10 @@ export default function ForgotPassword() {
               <input
                 type="password"
                 required
-                minLength={6}
+                minLength={8}
+                maxLength={72}
                 className="input-field"
-                placeholder="Minimum 6 characters"
+                placeholder="Minimum 8 characters"
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
               />
@@ -132,7 +136,8 @@ export default function ForgotPassword() {
               <input
                 type="password"
                 required
-                minLength={6}
+                minLength={8}
+                maxLength={72}
                 className="input-field"
                 placeholder="Re-enter new password"
                 value={confirmPassword}

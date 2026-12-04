@@ -645,6 +645,7 @@ export default function Catalog() {
                 <label>Name</label>
                 <input
                   required
+                  maxLength={120}
                   type="text"
                   className="input-field"
                   value={formData.name}
@@ -682,6 +683,7 @@ export default function Catalog() {
                 <textarea
                   className="input-field"
                   rows="3"
+                  maxLength={1000}
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                 />

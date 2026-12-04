@@ -1,11 +1,12 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Plus, Trash2 } from 'lucide-react';
+import { Plus, Edit2, Trash2 } from 'lucide-react';
 import api from '../api';
 import { useToast } from '../components/ToastProvider';
 
 export default function Categories() {
   const [categories, setCategories] = useState([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingCategory, setEditingCategory] = useState(null);
   const addToast = useToast();
   
   const [formData, setFormData] = useState({
@@ -29,14 +30,28 @@ export default function Categories() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      await api.post('/categories', formData);
-      addToast('Category created successfully');
+      if (editingCategory) {
+        await api.put(`/categories/${editingCategory.id}`, formData);
+        addToast('Category updated successfully');
+      } else {
+        await api.post('/categories', formData);
+        addToast('Category created successfully');
+      }
       setIsModalOpen(false);
+      setEditingCategory(null);
       setFormData({ name: '', description: '' });
       fetchCategories();
     } catch (err) {
       addToast(err.response?.data?.error || 'Error creating category', 'error');
     }
+  };
+
+  const handleOpenModal = (category = null) => {
+    setEditingCategory(category);
+    setFormData(category
+      ? { name: category.name, description: category.description || '' }
+      : { name: '', description: '' });
+    setIsModalOpen(true);
   };
 
   const handleDelete = async (id) => {
@@ -55,7 +70,7 @@ export default function Categories() {
     <div className="catalog-container">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
         <h2>Manage Categories</h2>
-        <button className="btn btn-primary" onClick={() => setIsModalOpen(true)}>
+        <button className="btn btn-primary" onClick={() => handleOpenModal()}>
           <Plus size={18} /> Add Category
         </button>
       </div>
@@ -67,7 +82,7 @@ export default function Categories() {
               <th>ID</th>
               <th>Name</th>
               <th>Description</th>
-              <th style={{ width: 100 }}>Actions</th>
+              <th style={{ width: 140 }}>Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -77,9 +92,14 @@ export default function Categories() {
                 <td style={{ fontWeight: 500 }}>{cat.name}</td>
                 <td style={{ color: 'var(--text-secondary)' }}>{cat.description}</td>
                 <td>
-                  <button className="btn btn-danger" style={{ padding: '6px 12px' }} onClick={() => handleDelete(cat.id)}>
-                    <Trash2 size={16} />
-                  </button>
+                  <div style={{ display: 'flex', gap: 8 }}>
+                    <button className="btn btn-secondary" style={{ padding: '6px 12px' }} onClick={() => handleOpenModal(cat)} aria-label={`Edit ${cat.name}`}>
+                      <Edit2 size={16} />
+                    </button>
+                    <button className="btn btn-danger" style={{ padding: '6px 12px' }} onClick={() => handleDelete(cat.id)} aria-label={`Delete ${cat.name}`}>
+                      <Trash2 size={16} />
+                    </button>
+                  </div>
                 </td>
               </tr>
             ))}
@@ -95,19 +115,19 @@ export default function Categories() {
       {isModalOpen && (
         <div className="modal-overlay" onClick={() => setIsModalOpen(false)}>
           <div className="modal-content glass-card" onClick={e => e.stopPropagation()}>
-            <h2 style={{ marginBottom: 24 }}>Add Category</h2>
+            <h2 style={{ marginBottom: 24 }}>{editingCategory ? 'Edit Category' : 'Add Category'}</h2>
             <form onSubmit={handleSubmit}>
               <div className="input-group">
                 <label>Name</label>
-                <input required type="text" className="input-field" value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} />
+                <input required maxLength={100} type="text" className="input-field" value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} />
               </div>
               <div className="input-group">
                 <label>Description</label>
-                <textarea className="input-field" rows="3" value={formData.description} onChange={e => setFormData({...formData, description: e.target.value})}></textarea>
+                <textarea className="input-field" maxLength={500} rows="3" value={formData.description} onChange={e => setFormData({...formData, description: e.target.value})}></textarea>
               </div>
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12, marginTop: 24 }}>
-                <button type="button" className="btn btn-secondary" onClick={() => setIsModalOpen(false)}>Cancel</button>
-                <button type="submit" className="btn btn-primary">Create</button>
+                <button type="button" className="btn btn-secondary" onClick={() => { setIsModalOpen(false); setEditingCategory(null); }}>Cancel</button>
+                <button type="submit" className="btn btn-primary">{editingCategory ? 'Save changes' : 'Create'}</button>
               </div>
             </form>
           </div>

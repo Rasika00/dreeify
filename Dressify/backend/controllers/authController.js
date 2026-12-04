@@ -2,20 +2,24 @@ const bcrypt = require('bcrypt');
 const crypto = require('crypto');
 const jwt = require('jsonwebtoken');
 const db = require('../database/db');
+const JWT_SECRET = require('../config/jwt');
 
-const JWT_SECRET = process.env.JWT_SECRET || 'dressify_super_secret_key_123';
 const RESET_CODE_TTL_MS = 15 * 60 * 1000;
 
 exports.register = async (req, res) => {
     const { email, password } = req.body;
-    const normalizedEmail = email ? email.trim().toLowerCase() : '';
+    const normalizedEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
 
-    if (!normalizedEmail || !password) {
-        return res.status(400).json({ error: 'Email and password are required' });
+    if (!normalizedEmail || typeof password !== 'string') {
+        return res.status(400).json({ error: 'Email and password are required.' });
     }
 
-    if (password.length < 6) {
-        return res.status(400).json({ error: 'Password must be at least 6 characters long' });
+    if (normalizedEmail.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+        return res.status(400).json({ error: 'Enter a valid email address.' });
+    }
+
+    if (password.length < 8 || Buffer.byteLength(password, 'utf8') > 72) {
+        return res.status(400).json({ error: 'Password must be at least 8 characters and no more than 72 bytes.' });
     }
 
     db.get(`SELECT id FROM Users WHERE LOWER(email) = LOWER(?)`, [normalizedEmail], async (lookupErr, existing) => {
@@ -49,10 +53,10 @@ exports.register = async (req, res) => {
 
 exports.login = (req, res) => {
     const { email, password } = req.body;
-    const normalizedEmail = email ? email.trim() : '';
+    const normalizedEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
 
-    if (!normalizedEmail || !password) {
-        return res.status(400).json({ error: 'Email and password are required' });
+    if (!normalizedEmail || typeof password !== 'string') {
+        return res.status(400).json({ error: 'Email and password are required.' });
     }
 
     db.get(`SELECT * FROM Users WHERE LOWER(email) = LOWER(?)`, [normalizedEmail], async (err, user) => {
@@ -80,11 +84,11 @@ exports.login = (req, res) => {
 exports.forgotPassword = (req, res) => {
     const { email } = req.body;
 
-    if (!email || !email.trim()) {
+    if (typeof email !== 'string' || !email.trim()) {
         return res.status(400).json({ error: 'Email is required' });
     }
 
-    const normalizedEmail = email.trim();
+    const normalizedEmail = email.trim().toLowerCase();
 
     db.get(`SELECT id, email FROM Users WHERE LOWER(email) = LOWER(?)`, [normalizedEmail], (err, user) => {
         if (err) {
@@ -123,15 +127,15 @@ exports.forgotPassword = (req, res) => {
 exports.resetPassword = (req, res) => {
     const { email, code, newPassword } = req.body;
 
-    if (!email || !code || !newPassword) {
+    if (typeof email !== 'string' || typeof code !== 'string' || typeof newPassword !== 'string' || !email.trim() || !code.trim()) {
         return res.status(400).json({ error: 'Email, verification code, and new password are required' });
     }
 
-    if (newPassword.length < 6) {
-        return res.status(400).json({ error: 'New password must be at least 6 characters long' });
+    if (newPassword.length < 8 || Buffer.byteLength(newPassword, 'utf8') > 72) {
+        return res.status(400).json({ error: 'New password must be at least 8 characters and no more than 72 bytes.' });
     }
 
-    const normalizedEmail = email.trim();
+    const normalizedEmail = email.trim().toLowerCase();
     const normalizedCode = code.trim();
 
     db.get(`SELECT id FROM Users WHERE LOWER(email) = LOWER(?)`, [normalizedEmail], (err, user) => {
