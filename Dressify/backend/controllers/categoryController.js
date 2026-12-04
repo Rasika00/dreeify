@@ -10,12 +10,18 @@ exports.getAllCategories = (req, res) => {
 
 exports.createCategory = (req, res) => {
     const { name, description } = req.body;
-    if (!name) return res.status(400).json({ error: "Category name is required." });
+    const trimmedName = name ? name.trim() : '';
+    if (!trimmedName) return res.status(400).json({ error: "Category name is required." });
 
     const query = `INSERT INTO Categories (name, description) VALUES (?, ?)`;
-    db.run(query, [name, description], function(err) {
-        if (err) return res.status(500).json({ error: err.message });
-        res.status(201).json({ id: this.lastID, name, description });
+    db.run(query, [trimmedName, description ? description.trim() : ''], function(err) {
+        if (err) {
+            if (err.message.includes('UNIQUE constraint failed')) {
+                return res.status(409).json({ error: "Category with this name already exists." });
+            }
+            return res.status(500).json({ error: err.message });
+        }
+        res.status(201).json({ id: this.lastID, name: trimmedName, description: description ? description.trim() : '' });
     });
 };
 

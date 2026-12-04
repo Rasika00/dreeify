@@ -12,6 +12,10 @@ app.use(express.json());
 
 app.use('/api', routes);
 
-app.listen(PORT, () => {
+app.listen(PORT, (err) => {
+    if (err) {
+        console.error(`Failed to start server on port ${PORT}:`, err.message);
+        process.exit(1);
+    }
     console.log(`Server is running on port ${PORT}`);
 });

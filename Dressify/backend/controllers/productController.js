@@ -18,16 +18,19 @@ exports.getAllProducts = (req, res) => {
 // Create a new product
 exports.createProduct = (req, res) => {
     const { category_id, name, description, price } = req.body;
-    
+    const trimmedName = name ? name.trim() : '';
+    const numericPrice = Number(price);
+    const numericCategoryId = Number(category_id);
+
     // Basic validation
-    if (!name || price == null || price < 0 || !category_id) {
+    if (!trimmedName || price === '' || price == null || !Number.isFinite(numericPrice) || numericPrice < 0 || !Number.isInteger(numericCategoryId) || numericCategoryId <= 0) {
         return res.status(400).json({ error: "Invalid product data." });
     }
 
     const query = `INSERT INTO Products (category_id, name, description, price) VALUES (?, ?, ?, ?)`;
-    db.run(query, [category_id, name, description, price], function(err) {
+    db.run(query, [numericCategoryId, trimmedName, description ? description.trim() : '', numericPrice], function(err) {
         if (err) return res.status(500).json({ error: err.message });
-        res.status(201).json({ id: this.lastID, category_id, name, description, price });
+        res.status(201).json({ id: this.lastID, category_id: numericCategoryId, name: trimmedName, description: description ? description.trim() : '', price: numericPrice });
     });
 };
 
@@ -35,13 +38,20 @@ exports.createProduct = (req, res) => {
 exports.updateProduct = (req, res) => {
     const { id } = req.params;
     const { category_id, name, description, price } = req.body;
+    const numericPrice = price != null && price !== '' ? Number(price) : null;
+    const numericCategoryId = category_id != null && category_id !== '' ? Number(category_id) : null;
 
-    if (price != null && price < 0) {
+    if (numericPrice !== null && (!Number.isFinite(numericPrice) || numericPrice < 0)) {
         return res.status(400).json({ error: "Price cannot be negative." });
     }
 
+    const trimmedName = name != null ? name.trim() : null;
+    if (trimmedName === '') {
+        return res.status(400).json({ error: "Product name cannot be empty." });
+    }
+
     const query = `UPDATE Products SET category_id = COALESCE(?, category_id), name = COALESCE(?, name), description = COALESCE(?, description), price = COALESCE(?, price) WHERE id = ?`;
-    db.run(query, [category_id, name, description, price, id], function(err) {
+    db.run(query, [numericCategoryId, trimmedName, description != null ? description.trim() : null, numericPrice, id], function(err) {
         if (err) return res.status(500).json({ error: err.message });
         if (this.changes === 0) return res.status(404).json({ error: "Product not found." });
         res.json({ message: "Product updated successfully." });

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Plus, Edit2, Trash2 } from 'lucide-react';
 import api from '../api';
 import { useToast } from '../components/ToastProvider';
@@ -17,7 +17,7 @@ export default function Inventory() {
     stock_quantity: ''
   });
 
-  const fetchData = async () => {
+  const fetchData = useCallback(async () => {
     try {
       const [invRes, prodRes] = await Promise.all([
         api.get('/inventory'),
@@ -25,14 +25,14 @@ export default function Inventory() {
       ]);
       setInventory(invRes.data);
       setProducts(prodRes.data);
-    } catch (err) {
+    } catch {
       addToast('Failed to fetch inventory data', 'error');
     }
-  };
+  }, [addToast]);
 
   useEffect(() => {
     fetchData();
-  }, []);
+  }, [fetchData]);
 
   const handleOpenModal = (item = null) => {
     if (item) {
@@ -52,17 +52,23 @@ export default function Inventory() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (formData.stock_quantity < 0) {
-      addToast('Stock quantity cannot be negative', 'error');
+    const qty = Number(formData.stock_quantity);
+    if (!Number.isInteger(qty) || qty < 0) {
+      addToast('Stock quantity must be a non-negative whole number', 'error');
       return;
     }
     
     try {
       if (editingItem) {
-        await api.put(`/inventory/${editingItem.id}`, { stock_quantity: formData.stock_quantity });
+        await api.put(`/inventory/${editingItem.id}`, { stock_quantity: qty });
         addToast('Stock updated successfully');
       } else {
-        await api.post('/inventory', formData);
+        await api.post('/inventory', {
+          product_id: Number(formData.product_id),
+          size: formData.size.trim(),
+          color: formData.color.trim(),
+          stock_quantity: qty,
+        });
         addToast('Inventory record created successfully');
       }
       setIsModalOpen(false);
@@ -78,7 +84,7 @@ export default function Inventory() {
         await api.delete(`/inventory/${id}`);
         addToast('Inventory record deleted');
         fetchData();
-      } catch (err) {
+      } catch {
         addToast('Failed to delete record', 'error');
       }
     }

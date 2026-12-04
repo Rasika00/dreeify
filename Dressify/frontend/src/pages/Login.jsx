@@ -40,7 +40,7 @@ export default function Login() {
               onChange={(e) => setEmail(e.target.value)} 
             />
           </div>
-          <div className="input-group" style={{ marginBottom: '24px' }}>
+          <div className="input-group" style={{ marginBottom: '12px' }}>
             <label>Password</label>
             <input 
               type="password" 
@@ -49,6 +49,14 @@ export default function Login() {
               value={password} 
               onChange={(e) => setPassword(e.target.value)} 
             />
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '24px' }}>
+            <Link
+              to="/forgot-password"
+              style={{ color: 'var(--text-secondary)', fontSize: '0.85rem', textDecoration: 'none' }}
+            >
+              Forgot password?
+            </Link>
           </div>
           <button type="submit" className="btn btn-primary" style={{ width: '100%', padding: '12px' }}>
             LOG IN

@@ -12,6 +12,10 @@ export default function Register() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+    if (password.length < 6) {
+      setError('Password must be at least 6 characters long.');
+      return;
+    }
     const result = await register(email, password);
     if (result.success) {
       navigate('/');

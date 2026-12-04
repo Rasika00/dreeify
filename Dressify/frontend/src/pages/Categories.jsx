@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import api from '../api';
 import { useToast } from '../components/ToastProvider';
@@ -13,18 +13,18 @@ export default function Categories() {
     description: ''
   });
 
-  const fetchCategories = async () => {
+  const fetchCategories = useCallback(async () => {
     try {
       const res = await api.get('/categories');
       setCategories(res.data);
-    } catch (err) {
+    } catch {
       addToast('Failed to fetch categories', 'error');
     }
-  };
+  }, [addToast]);
 
   useEffect(() => {
     fetchCategories();
-  }, []);
+  }, [fetchCategories]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -45,7 +45,7 @@ export default function Categories() {
         await api.delete(`/categories/${id}`);
         addToast('Category deleted');
         fetchCategories();
-      } catch (err) {
+      } catch {
         addToast('Failed to delete category', 'error');
       }
     }

@@ -6,6 +6,20 @@ const AuthContext = createContext();
 
 export const useAuth = () => useContext(AuthContext);
 
+function decodeTokenUser(token) {
+  try {
+    const parts = token.split('.');
+    if (parts.length !== 3) return null;
+    const payload = JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/')));
+    if (payload.exp && payload.exp * 1000 < Date.now()) {
+      return null;
+    }
+    return { id: payload.id, email: payload.email, authenticated: true };
+  } catch {
+    return null;
+  }
+}
+
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [token, setToken] = useState(localStorage.getItem('dressify_token') || null);
@@ -14,10 +28,15 @@ export const AuthProvider = ({ children }) => {
 
   useEffect(() => {
     if (token) {
-      localStorage.setItem('dressify_token', token);
-      // In a real app we might fetch user details using the token here
-      // For this simple implementation, we'll just set it
-      setUser({ authenticated: true });
+      const decoded = decodeTokenUser(token);
+      if (decoded) {
+        localStorage.setItem('dressify_token', token);
+        setUser(decoded);
+      } else {
+        localStorage.removeItem('dressify_token');
+        setToken(null);
+        setUser(null);
+      }
     } else {
       localStorage.removeItem('dressify_token');
       setUser(null);
@@ -59,8 +78,32 @@ export const AuthProvider = ({ children }) => {
     addToast('Logged out', 'success');
   };
 
+  const requestPasswordReset = async (email) => {
+    try {
+      const response = await api.post('/forgot-password', { email });
+      addToast(response.data.message || 'Verification code generated', 'success');
+      return { success: true, data: response.data };
+    } catch (err) {
+      const errorMsg = err.response?.data?.error || 'Failed to generate reset code';
+      addToast(errorMsg, 'error');
+      return { success: false, error: errorMsg };
+    }
+  };
+
+  const resetPassword = async (email, code, newPassword) => {
+    try {
+      const response = await api.post('/reset-password', { email, code, newPassword });
+      addToast(response.data.message || 'Password reset successfully', 'success');
+      return { success: true };
+    } catch (err) {
+      const errorMsg = err.response?.data?.error || 'Password reset failed';
+      addToast(errorMsg, 'error');
+      return { success: false, error: errorMsg };
+    }
+  };
+
   return (
-    <AuthContext.Provider value={{ user, token, loading, login, register, logout }}>
+    <AuthContext.Provider value={{ user, token, loading, login, register, logout, requestPasswordReset, resetPassword }}>
       {children}
     </AuthContext.Provider>
   );
