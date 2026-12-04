@@ -127,7 +127,7 @@ Dressify/
 ## 🚀 Getting Started
 
 ### Prerequisites
-- **Node.js** (v18.x or higher recommended)
+- **Node.js** (v20.19+ or v22.12+)
 - **npm** (v9.x or higher)
 
 ### 1. Clone & Navigate
@@ -161,6 +161,8 @@ npm run dev
 The services will start at:
 - 🌐 **Frontend Client:** [http://localhost:5173](http://localhost:5173)
 - ⚙️ **Backend API:** [http://localhost:5000](http://localhost:5000)
+
+To open the app on another laptop on the same Wi-Fi, run `npm run dev` on the laptop hosting Dressify, find its local IPv4 address with `ipconfig`, and open `http://<host-ip>:5173` on the other laptop (for example, `http://192.168.1.25:5173`). Keep both services running and allow Node.js through the host laptop's firewall on private networks if prompted. The frontend proxies API requests through its host, so the second laptop does not need its own backend. The SQLite database and its data remain on the host laptop.
 
 > **Note:** On first startup, the SQLite database (`dressify.db`) will automatically initialize tables and seed sample data if empty.
 > The password-reset code is displayed by the demo UI for coursework testing. A production deployment must deliver codes through a verified email channel instead.
